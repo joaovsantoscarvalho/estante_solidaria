@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estante Solidária – Troca e doação de livros</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-conteudo">
+      <div class="marca">
+        <span class="marca-icone" aria-hidden="true">📚</span>
+        <div>
+          <h1>Estante Solidária</h1>
+          <p>Troca e doação de livros didáticos entre alunos</p>
+        </div>
+      </div>
+      <nav class="menu" aria-label="Menu principal">
+        <button class="menu-item ativo" data-tela="vitrine">Livros disponíveis</button>
+        <button class="menu-item" data-tela="anunciar">Anunciar livro</button>
+        <button class="menu-item" data-tela="ajuda">Como funciona</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- TELA 1: VITRINE -->
+    <section id="tela-vitrine" class="tela ativa" aria-labelledby="t-vitrine">
+      <h2 id="t-vitrine" class="sr-only">Livros disponíveis</h2>
+
+      <div class="painel" id="painel">
+        <div class="numero"><strong id="n-disponiveis">0</strong><span>livros anunciados</span></div>
+        <div class="numero"><strong id="n-doacoes">0</strong><span>para doação</span></div>
+        <div class="numero"><strong id="n-trocas">0</strong><span>para troca</span></div>
+        <div class="numero destaque"><strong id="n-entregues">0</strong><span>entregues a colegas</span></div>
+      </div>
+
+      <form class="filtros" id="form-filtros" role="search">
+        <label class="campo campo-busca">
+          <span>Buscar</span>
+          <input type="search" id="f-texto" placeholder="Título, disciplina…">
+        </label>
+        <label class="campo">
+          <span>Disciplina</span>
+          <select id="f-disciplina"><option value="">Todas</option></select>
+        </label>
+        <label class="campo">
+          <span>Série</span>
+          <select id="f-serie"><option value="">Todas</option></select>
+        </label>
+        <label class="campo">
+          <span>Tipo</span>
+          <select id="f-tipo"><option value="">Todos</option></select>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="f-entregues"> Mostrar já entregues
+        </label>
+      </form>
+
+      <p class="contagem" id="contagem" aria-live="polite"></p>
+      <div class="grade" id="lista-livros"></div>
+    </section>
+
+    <!-- TELA 2: ANUNCIAR -->
+    <section id="tela-anunciar" class="tela" aria-labelledby="t-anunciar">
+      <div class="cartao-form">
+        <h2 id="t-anunciar">Anunciar um livro</h2>
+        <p class="sub">Não coloque telefone nem endereço. O encontro é feito na escola, pela turma.</p>
+
+        <form id="form-livro" novalidate>
+          <label class="campo">
+            <span>Título do livro *</span>
+            <input id="titulo" name="titulo" maxlength="80" placeholder="Ex.: Matemática – Volume 1">
+            <small class="erro" data-erro="titulo"></small>
+          </label>
+
+          <div class="linha">
+            <label class="campo">
+              <span>Disciplina *</span>
+              <select id="disciplina" name="disciplina"><option value="">Escolha…</option></select>
+              <small class="erro" data-erro="disciplina"></small>
+            </label>
+            <label class="campo">
+              <span>Série *</span>
+              <select id="serie" name="serie"><option value="">Escolha…</option></select>
+              <small class="erro" data-erro="serie"></small>
+            </label>
+          </div>
+
+          <fieldset class="campo">
+            <legend>Estado de conservação *</legend>
+            <div class="opcoes" id="op-estado"></div>
+            <small class="erro" data-erro="estado"></small>
+          </fieldset>
+
+          <fieldset class="campo">
+            <legend>O que você quer fazer? *</legend>
+            <div class="opcoes" id="op-tipo"></div>
+            <small class="erro" data-erro="tipo"></small>
+          </fieldset>
+
+          <label class="campo" id="bloco-troca" hidden>
+            <span>Quero em troca *</span>
+            <input id="querEmTroca" name="querEmTroca" maxlength="80" placeholder="Ex.: Livro de Química da 2ª série">
+            <small class="erro" data-erro="querEmTroca"></small>
+          </label>
+
+          <div class="linha">
+            <label class="campo">
+              <span>Seu primeiro nome *</span>
+              <input id="aluno" name="aluno" maxlength="40" placeholder="Ex.: Ana">
+              <small class="erro" data-erro="aluno"></small>
+            </label>
+            <label class="campo">
+              <span>Sua turma *</span>
+              <input id="turma" name="turma" maxlength="5" placeholder="Ex.: 2A">
+              <small class="erro" data-erro="turma"></small>
+            </label>
+          </div>
+
+          <button type="submit" class="botao primario">Publicar anúncio</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TELA 3: COMO FUNCIONA -->
+    <section id="tela-ajuda" class="tela" aria-labelledby="t-ajuda">
+      <div class="cartao-form">
+        <h2 id="t-ajuda">Como funciona</h2>
+        <ol class="passos">
+          <li><strong>Anuncie</strong> o livro que você não usa mais, escolhendo doação ou troca.</li>
+          <li><strong>Guarde o código</strong> de 4 números que aparece. Só com ele você conclui ou remove o anúncio.</li>
+          <li>Quem precisar do livro clica em <strong>“Quero este livro”</strong> e informa nome e turma.</li>
+          <li>Vocês se encontram <strong>na escola</strong> (intervalo ou biblioteca) para a entrega.</li>
+          <li>Depois da entrega, o dono abre o anúncio, digita o código e marca como <strong>entregue</strong>.</li>
+        </ol>
+        <p class="sub">Os dados ficam salvos neste navegador. Todos os nomes de exemplo são fictícios.</p>
+        <button class="botao" id="btn-restaurar">Restaurar dados de exemplo</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- JANELA DE DETALHES -->
+  <dialog id="janela" aria-labelledby="j-titulo">
+    <button class="fechar" id="btn-fechar" aria-label="Fechar">×</button>
+    <div id="j-conteudo"></div>
+  </dialog>
+
+  <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+  <footer class="rodape">
+    Colégio Júlio Mesquita · Curso Técnico em Desenvolvimento de Sistemas · 2026
+  </footer>
+
+  <script src="js/regras.js"></script>
+  <script src="js/dados.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
