@@ -4,7 +4,186 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Estante Solidária – Troca e doação de livros</title>
-  <link rel="stylesheet" href="css/style.css">
+  <style>
+/* Estante Solidária — estilos */
+:root {
+  --verde: #1f6f5c;
+  --verde-escuro: #154d40;
+  --verde-claro: #e3f1ec;
+  --laranja: #d9822b;
+  --laranja-claro: #fbeedd;
+  --vermelho: #b3261e;
+  --texto: #1d2522;
+  --texto-suave: #5b6863;
+  --fundo: #f6f4ef;
+  --cartao: #ffffff;
+  --borda: #dcd8ce;
+  --raio: 12px;
+  --sombra: 0 1px 2px rgba(0,0,0,.06), 0 4px 14px rgba(0,0,0,.05);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  color: var(--texto);
+  background: var(--fundo);
+  line-height: 1.45;
+}
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* Topo */
+.topo { background: var(--verde); color: #fff; }
+.topo-conteudo {
+  max-width: 1100px; margin: 0 auto; padding: 18px 16px 0;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.marca { display: flex; align-items: center; gap: 12px; }
+.marca-icone { font-size: 34px; }
+.marca h1 { margin: 0; font-size: 1.5rem; letter-spacing: -.01em; }
+.marca p { margin: 0; opacity: .85; font-size: .92rem; }
+.menu { display: flex; gap: 4px; overflow-x: auto; }
+.menu-item {
+  border: 0; background: transparent; color: #fff; opacity: .8;
+  padding: 10px 14px; font: inherit; font-weight: 600; cursor: pointer;
+  border-radius: 10px 10px 0 0; white-space: nowrap;
+}
+.menu-item:hover { opacity: 1; }
+.menu-item.ativo { background: var(--fundo); color: var(--verde-escuro); opacity: 1; }
+
+main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; min-height: 60vh; }
+.tela { display: none; }
+.tela.ativa { display: block; }
+
+/* Painel de números */
+.painel { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+.numero {
+  background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio);
+  padding: 12px 14px; display: flex; flex-direction: column;
+}
+.numero strong { font-size: 1.7rem; color: var(--verde-escuro); line-height: 1.1; }
+.numero span { color: var(--texto-suave); font-size: .85rem; }
+.numero.destaque { background: var(--verde-claro); border-color: #bcdccf; }
+
+/* Filtros */
+.filtros {
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 10px; align-items: end;
+  background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio);
+  padding: 14px; margin-bottom: 10px;
+}
+.campo { display: flex; flex-direction: column; gap: 4px; border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
+.filtros .campo { margin: 0; }
+.campo > span, .campo > legend { font-size: .85rem; font-weight: 600; color: var(--texto-suave); padding: 0; margin-bottom: 4px; }
+input, select {
+  font: inherit; padding: 9px 11px; border: 1px solid var(--borda); border-radius: 8px;
+  background: #fff; color: var(--texto); width: 100%;
+}
+input:focus, select:focus, button:focus-visible { outline: 3px solid #9fd0bf; outline-offset: 1px; border-color: var(--verde); }
+input[aria-invalid], select[aria-invalid] { border-color: var(--vermelho); background: #fff6f5; }
+.check { display: flex; align-items: center; gap: 6px; font-size: .9rem; padding-bottom: 9px; white-space: nowrap; }
+.check input { width: auto; }
+.erro { display: block; color: var(--vermelho); font-size: .82rem; min-height: 1em; margin-bottom: 4px; }
+.contagem { color: var(--texto-suave); font-size: .9rem; margin: 6px 2px 12px; }
+
+/* Cartões de livro */
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.livro {
+  background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio);
+  padding: 14px; display: flex; flex-direction: column; gap: 6px; box-shadow: var(--sombra);
+  border-top: 5px solid var(--verde);
+}
+.livro.status-entregue { opacity: .6; border-top-color: #9aa5a0; }
+.livro.status-reservado { border-top-color: var(--laranja); }
+.livro h3 { margin: 4px 0 0; font-size: 1.05rem; line-height: 1.25; }
+.livro-topo { display: flex; justify-content: space-between; align-items: center; }
+.status { font-size: .78rem; color: var(--texto-suave); font-weight: 600; }
+.meta { margin: 0; color: var(--texto-suave); font-size: .88rem; }
+.troca { margin: 0; font-size: .88rem; background: var(--laranja-claro); padding: 6px 8px; border-radius: 8px; }
+.troca span { font-weight: 700; }
+.livro-rodape { margin-top: auto; padding-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.dono { font-size: .85rem; color: var(--texto-suave); }
+.etiqueta { display: inline-block; font-size: .75rem; font-weight: 700; padding: 3px 9px; border-radius: 99px; text-transform: uppercase; letter-spacing: .03em; }
+.tipo-doacao { background: var(--verde-claro); color: var(--verde-escuro); }
+.tipo-troca { background: var(--laranja-claro); color: #8a4b0f; }
+.vazio { grid-column: 1 / -1; text-align: center; padding: 40px 16px; background: var(--cartao); border: 2px dashed var(--borda); border-radius: var(--raio); color: var(--texto-suave); }
+.vazio a { color: var(--verde); font-weight: 600; }
+
+/* Botões */
+.botao {
+  font: inherit; font-weight: 600; border: 1px solid var(--borda); background: #fff; color: var(--texto);
+  padding: 10px 16px; border-radius: 8px; cursor: pointer;
+}
+.botao:hover { background: #f0eee8; }
+.botao.primario { background: var(--verde); border-color: var(--verde); color: #fff; }
+.botao.primario:hover { background: var(--verde-escuro); }
+.botao.perigo { color: var(--vermelho); border-color: #e6b8b4; }
+.botao.pequeno { padding: 6px 11px; font-size: .88rem; white-space: nowrap; }
+
+/* Formulário */
+.cartao-form {
+  background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio);
+  padding: 22px; max-width: 640px; margin: 0 auto; box-shadow: var(--sombra);
+}
+.cartao-form h2 { margin-top: 0; }
+.sub { color: var(--texto-suave); font-size: .9rem; }
+.linha { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.pilula input { position: absolute; opacity: 0; width: 1px; }
+.pilula span {
+  display: inline-block; padding: 8px 14px; border: 1px solid var(--borda); border-radius: 99px;
+  cursor: pointer; font-size: .92rem; background: #fff;
+}
+.pilula input:checked + span { background: var(--verde); color: #fff; border-color: var(--verde); }
+.pilula input:focus-visible + span { outline: 3px solid #9fd0bf; }
+.dica { font-weight: 400; font-style: normal; font-size: .8rem; }
+.passos li { margin-bottom: 10px; }
+
+/* Janela */
+dialog {
+  border: 0; border-radius: 16px; padding: 24px; width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 40px); box-shadow: 0 20px 60px rgba(0,0,0,.25);
+}
+dialog::backdrop { background: rgba(20, 30, 27, .45); }
+dialog h2 { margin: 8px 0 12px; padding-right: 24px; }
+.fechar { position: absolute; top: 10px; right: 12px; border: 0; background: none; font-size: 28px; cursor: pointer; color: var(--texto-suave); }
+.detalhes { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0 0 14px; font-size: .95rem; }
+.detalhes dt { color: var(--texto-suave); font-weight: 600; }
+.detalhes dd { margin: 0; }
+.bloco { border-top: 1px solid var(--borda); padding-top: 12px; margin-top: 12px; }
+.bloco h3 { margin: 0 0 10px; font-size: 1rem; }
+.dono-area summary { cursor: pointer; font-weight: 600; color: var(--verde-escuro); margin-bottom: 8px; }
+.acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.pedidos { padding-left: 18px; }
+.faixa { background: var(--verde-claro); padding: 10px 12px; border-radius: 8px; }
+.codigo-box { text-align: center; background: var(--verde-claro); border-radius: 12px; padding: 16px; margin: 14px 0; }
+.codigo-box span { display: block; color: var(--texto-suave); font-size: .9rem; }
+.codigo-box strong { font-size: 2.6rem; letter-spacing: .3em; color: var(--verde-escuro); }
+
+/* Aviso flutuante */
+.aviso {
+  position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 140%);
+  background: var(--texto); color: #fff; padding: 12px 18px; border-radius: 10px;
+  transition: transform .25s, visibility .25s; max-width: calc(100vw - 32px); z-index: 10; font-weight: 500;
+  visibility: hidden;
+}
+.aviso.visivel { transform: translate(-50%, 0); visibility: visible; }
+.aviso.erro { background: var(--vermelho); }
+.aviso.ok { background: var(--verde-escuro); }
+
+.rodape { text-align: center; color: var(--texto-suave); font-size: .85rem; padding: 20px 16px 30px; }
+
+/* Celular */
+@media (max-width: 760px) {
+  .painel { grid-template-columns: repeat(2, 1fr); }
+  .filtros { grid-template-columns: 1fr 1fr; }
+  .campo-busca { grid-column: 1 / -1; }
+  .linha { grid-template-columns: 1fr; gap: 0; }
+  .menu-item { padding: 10px 10px; font-size: .9rem; }
+  .marca h1 { font-size: 1.3rem; }
+}
+
+</style>
 </head>
 <body>
   <header class="topo">
@@ -153,8 +332,574 @@
     Colégio Júlio Mesquita · Curso Técnico em Desenvolvimento de Sistemas · 2026
   </footer>
 
-  <script src="js/regras.js"></script>
-  <script src="js/dados.js"></script>
-  <script src="js/app.js"></script>
+  <script>
+/* ===== regras.js ===== */
+/*
+ * regras.js — Regras de negócio da Estante Solidária.
+ * Funções "puras": não mexem na tela nem no armazenamento.
+ * Assim podem ser testadas isoladamente (ver pasta testes/).
+ */
+(function (global) {
+  "use strict";
+
+  const DISCIPLINAS = [
+    "Português", "Matemática", "História", "Geografia", "Ciências",
+    "Biologia", "Física", "Química", "Inglês", "Espanhol", "Arte",
+    "Filosofia", "Sociologia", "Técnico", "Outra"
+  ];
+
+  const SERIES = [
+    "6º ano", "7º ano", "8º ano", "9º ano",
+    "1ª série EM", "2ª série EM", "3ª série EM"
+  ];
+
+  const ESTADOS = ["Novo", "Bom", "Usado com marcas"];
+  const TIPOS = ["Doação", "Troca"];
+
+  // Turmas do colégio: 6º ao 9º ano e 1ª à 3ª série do Ensino Médio, de A a D.
+  const LETRAS = ["A", "B", "C", "D"];
+  const TURMAS_FUNDAMENTAL = [];
+  ["6º", "7º", "8º", "9º"].forEach((ano) => LETRAS.forEach((l) => TURMAS_FUNDAMENTAL.push(`${ano} ${l}`)));
+  const TURMAS_MEDIO = [];
+  ["1ª", "2ª", "3ª"].forEach((ano) => LETRAS.forEach((l) => TURMAS_MEDIO.push(`${ano} EM ${l}`)));
+  const TURMAS = TURMAS_FUNDAMENTAL.concat(TURMAS_MEDIO);
+  const turmaValida = (t) => TURMAS.includes(t);
+
+  /** Remove espaços extras e acentos para comparar textos na busca. */
+  function normalizar(texto) {
+    return String(texto || "")
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .toLowerCase()
+      .trim();
+  }
+
+  /**
+   * Valida os dados de um anúncio.
+   * Retorna um objeto { campo: "mensagem de erro" }. Vazio = válido.
+   */
+  function validarLivro(dados) {
+    const erros = {};
+    const titulo = String(dados.titulo || "").trim();
+    const aluno = String(dados.aluno || "").trim();
+    const turma = String(dados.turma || "").trim();
+
+    if (titulo.length < 3) erros.titulo = "Informe o título (mínimo 3 letras).";
+    else if (titulo.length > 80) erros.titulo = "Título muito longo (máximo 80 caracteres).";
+
+    if (!DISCIPLINAS.includes(dados.disciplina)) erros.disciplina = "Escolha a disciplina.";
+    if (!SERIES.includes(dados.serie)) erros.serie = "Escolha a série.";
+    if (!ESTADOS.includes(dados.estado)) erros.estado = "Escolha o estado de conservação.";
+    if (!TIPOS.includes(dados.tipo)) erros.tipo = "Escolha doação ou troca.";
+
+    if (dados.tipo === "Troca" && String(dados.querEmTroca || "").trim().length < 3) {
+      erros.querEmTroca = "Diga qual livro você quer em troca.";
+    }
+
+    if (aluno.length < 2) erros.aluno = "Informe seu primeiro nome.";
+    else if (aluno.length > 40) erros.aluno = "Nome muito longo (máximo 40 caracteres).";
+
+    if (!turmaValida(turma)) erros.turma = "Escolha sua turma.";
+
+    return erros;
+  }
+
+  /** Gera um código de 4 dígitos que ainda não esteja em uso. */
+  function gerarCodigo(codigosEmUso, aleatorio) {
+    const rnd = aleatorio || Math.random;
+    const usados = new Set(codigosEmUso || []);
+    for (let tentativa = 0; tentativa < 10000; tentativa++) {
+      const codigo = String(Math.floor(rnd() * 9000) + 1000);
+      if (!usados.has(codigo)) return codigo;
+    }
+    throw new Error("Não há códigos disponíveis.");
+  }
+
+  /** Gera um identificador único simples para o anúncio. */
+  function gerarId() {
+    return "L" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  /** Cria o objeto de anúncio a partir dos dados do formulário. */
+  function criarLivro(dados, codigosEmUso, agora) {
+    const erros = validarLivro(dados);
+    if (Object.keys(erros).length > 0) return { ok: false, erros };
+    const livro = {
+      id: gerarId(),
+      codigo: gerarCodigo(codigosEmUso),
+      titulo: String(dados.titulo).trim(),
+      disciplina: dados.disciplina,
+      serie: dados.serie,
+      estado: dados.estado,
+      tipo: dados.tipo,
+      querEmTroca: dados.tipo === "Troca" ? String(dados.querEmTroca).trim() : "",
+      aluno: String(dados.aluno).trim(),
+      turma: String(dados.turma).trim(),
+      status: "disponivel", // disponivel | reservado | entregue
+      pedidos: [],
+      criadoEm: (agora || new Date()).toISOString()
+    };
+    return { ok: true, livro };
+  }
+
+  /**
+   * Filtra a lista de livros.
+   * filtros = { texto, disciplina, serie, tipo, mostrarEntregues }
+   */
+  function filtrarLivros(livros, filtros) {
+    const f = filtros || {};
+    const texto = normalizar(f.texto);
+    return livros
+      .filter((l) => f.mostrarEntregues || l.status !== "entregue")
+      .filter((l) => !f.disciplina || l.disciplina === f.disciplina)
+      .filter((l) => !f.serie || l.serie === f.serie)
+      .filter((l) => !f.tipo || l.tipo === f.tipo)
+      .filter((l) => {
+        if (!texto) return true;
+        const alvo = normalizar([l.titulo, l.disciplina, l.serie, l.querEmTroca].join(" "));
+        return alvo.includes(texto);
+      })
+      .sort((a, b) => (a.criadoEm < b.criadoEm ? 1 : -1));
+  }
+
+  /** Registra o interesse de um aluno em um livro. */
+  function registrarPedido(livro, pedido) {
+    const nome = String(pedido.aluno || "").trim();
+    const turma = String(pedido.turma || "").trim();
+    const erros = {};
+    if (nome.length < 2) erros.aluno = "Informe seu primeiro nome.";
+    if (!turmaValida(turma)) erros.turma = "Escolha sua turma.";
+    if (livro.status === "entregue") erros.geral = "Este livro já foi entregue.";
+    const jaPediu = livro.pedidos.some(
+      (p) => normalizar(p.aluno) === normalizar(nome) && p.turma === turma
+    );
+    if (jaPediu) erros.geral = "Você já demonstrou interesse neste livro.";
+    if (Object.keys(erros).length > 0) return { ok: false, erros };
+
+    const novo = Object.assign({}, livro, {
+      pedidos: livro.pedidos.concat([{
+        aluno: nome,
+        turma,
+        oferta: String(pedido.oferta || "").trim(),
+        em: new Date().toISOString()
+      }]),
+      status: "reservado"
+    });
+    return { ok: true, livro: novo };
+  }
+
+  /** Marca como entregue, somente se o código do anúncio estiver correto. */
+  function marcarEntregue(livro, codigoDigitado) {
+    if (String(codigoDigitado).trim() !== livro.codigo) {
+      return { ok: false, erro: "Código incorreto. Só quem anunciou pode concluir." };
+    }
+    return { ok: true, livro: Object.assign({}, livro, { status: "entregue" }) };
+  }
+
+  /** Confere o código antes de remover um anúncio. */
+  function podeRemover(livro, codigoDigitado) {
+    return String(codigoDigitado).trim() === livro.codigo;
+  }
+
+  /** Números para o painel da página inicial. */
+  function estatisticas(livros) {
+    return {
+      disponiveis: livros.filter((l) => l.status !== "entregue").length,
+      entregues: livros.filter((l) => l.status === "entregue").length,
+      doacoes: livros.filter((l) => l.tipo === "Doação" && l.status !== "entregue").length,
+      trocas: livros.filter((l) => l.tipo === "Troca" && l.status !== "entregue").length
+    };
+  }
+
+  const Regras = {
+    DISCIPLINAS, SERIES, ESTADOS, TIPOS, TURMAS, TURMAS_FUNDAMENTAL, TURMAS_MEDIO,
+    normalizar, validarLivro, gerarCodigo, criarLivro,
+    filtrarLivros, registrarPedido, marcarEntregue, podeRemover, estatisticas
+  };
+
+  if (typeof module !== "undefined" && module.exports) module.exports = Regras;
+  else global.Regras = Regras;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+  <script>
+/* ===== dados.js ===== */
+/*
+ * dados.js — Salva e carrega os anúncios no navegador (localStorage).
+ * Também traz dados de EXEMPLO, todos fictícios.
+ */
+(function (global) {
+  "use strict";
+
+  const CHAVE = "estanteSolidaria.livros.v2";
+
+  // Dados fictícios para demonstração (nomes e livros inventados).
+  function dadosExemplo() {
+    const dia = (n) => new Date(Date.UTC(2026, 10, n, 12)).toISOString();
+    return [
+      { id: "ex1", codigo: "1111", titulo: "Matemática: Contexto e Aplicações – Vol. 1", disciplina: "Matemática", serie: "1ª série EM", estado: "Bom", tipo: "Doação", querEmTroca: "", aluno: "Ana", turma: "2ª EM A", status: "disponivel", pedidos: [], criadoEm: dia(3) },
+      { id: "ex2", codigo: "2222", titulo: "Gramática em Textos", disciplina: "Português", serie: "2ª série EM", estado: "Usado com marcas", tipo: "Troca", querEmTroca: "Livro de Química da 2ª série", aluno: "Bruno", turma: "3ª EM B", status: "disponivel", pedidos: [], criadoEm: dia(5) },
+      { id: "ex3", codigo: "3333", titulo: "Física Clássica – Mecânica", disciplina: "Física", serie: "1ª série EM", estado: "Novo", tipo: "Doação", querEmTroca: "", aluno: "Carla", turma: "2ª EM C", status: "reservado", pedidos: [{ aluno: "Diego", turma: "1ª EM A", oferta: "", em: dia(9) }], criadoEm: dia(7) },
+      { id: "ex4", codigo: "4444", titulo: "Geografia: Espaço e Vivência", disciplina: "Geografia", serie: "9º ano", estado: "Bom", tipo: "Troca", querEmTroca: "Qualquer livro de História do 1º ano EM", aluno: "Eduardo", turma: "9º B", status: "disponivel", pedidos: [], criadoEm: dia(10) },
+      { id: "ex5", codigo: "5555", titulo: "Lógica de Programação com Algoritmos", disciplina: "Técnico", serie: "3ª série EM", estado: "Bom", tipo: "Doação", querEmTroca: "", aluno: "Fernanda", turma: "3ª EM D", status: "disponivel", pedidos: [], criadoEm: dia(12) },
+      { id: "ex6", codigo: "6666", titulo: "English for Today – Book 2", disciplina: "Inglês", serie: "2ª série EM", estado: "Novo", tipo: "Doação", querEmTroca: "", aluno: "Gabriel", turma: "3ª EM A", status: "entregue", pedidos: [{ aluno: "Helena", turma: "2ª EM B", oferta: "", em: dia(14) }], criadoEm: dia(13) }
+    ];
+  }
+
+  function carregar() {
+    try {
+      const texto = localStorage.getItem(CHAVE);
+      if (texto === null) {
+        const exemplo = dadosExemplo();
+        salvar(exemplo);
+        return exemplo;
+      }
+      const lista = JSON.parse(texto);
+      return Array.isArray(lista) ? lista : [];
+    } catch (e) {
+      // Navegador sem armazenamento (ex.: aba anônima bloqueada): usa só a memória.
+      return dadosExemplo();
+    }
+  }
+
+  function salvar(livros) {
+    try {
+      localStorage.setItem(CHAVE, JSON.stringify(livros));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function restaurarExemplo() {
+    const exemplo = dadosExemplo();
+    salvar(exemplo);
+    return exemplo;
+  }
+
+  global.Dados = { carregar, salvar, restaurarExemplo, dadosExemplo, CHAVE };
+})(window);
+
+</script>
+  <script>
+/* ===== app.js ===== */
+/*
+ * app.js — Controla a tela: menus, formulário, lista e janela de detalhes.
+ * Usa Regras (regras de negócio) e Dados (armazenamento).
+ */
+(function () {
+  "use strict";
+
+  let livros = Dados.carregar();
+  const $ = (sel) => document.querySelector(sel);
+
+  /* ---------- Utilidades ---------- */
+
+  // Evita que textos digitados virem código HTML (segurança).
+  function esc(texto) {
+    return String(texto).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function preencherSelect(select, opcoes) {
+    opcoes.forEach((o) => {
+      const op = document.createElement("option");
+      op.value = o;
+      op.textContent = o;
+      select.appendChild(op);
+    });
+  }
+
+  function preencherRadios(div, nome, opcoes) {
+    div.innerHTML = opcoes.map((o) =>
+      `<label class="pilula"><input type="radio" name="${nome}" value="${esc(o)}"><span>${esc(o)}</span></label>`
+    ).join("");
+  }
+
+  // Lista de turmas agrupada por etapa de ensino.
+  function opcoesTurma() {
+    const grupo = (rotulo, lista) =>
+      `<optgroup label="${rotulo}">${lista.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join("")}</optgroup>`;
+    return `<option value="">Escolha…</option>` +
+      grupo("Ensino Fundamental", Regras.TURMAS_FUNDAMENTAL) + grupo("Ensino Médio", Regras.TURMAS_MEDIO);
+  }
+
+  let temporizadorAviso;
+  function avisar(msg, tipo) {
+    const a = $("#aviso");
+    a.textContent = msg;
+    a.className = "aviso visivel " + (tipo || "");
+    clearTimeout(temporizadorAviso);
+    temporizadorAviso = setTimeout(() => (a.className = "aviso"), 3500);
+  }
+
+  function persistir() {
+    if (!Dados.salvar(livros)) avisar("Não foi possível salvar neste navegador.", "erro");
+  }
+
+  const ROTULO_STATUS = { disponivel: "Disponível", reservado: "Com interessados", entregue: "Entregue" };
+
+  /* ---------- Navegação entre telas ---------- */
+
+  function mostrarTela(nome) {
+    document.querySelectorAll(".tela").forEach((t) => t.classList.toggle("ativa", t.id === "tela-" + nome));
+    document.querySelectorAll(".menu-item").forEach((b) => b.classList.toggle("ativo", b.dataset.tela === nome));
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll(".menu-item").forEach((b) =>
+    b.addEventListener("click", () => mostrarTela(b.dataset.tela))
+  );
+
+  /* ---------- Vitrine ---------- */
+
+  function lerFiltros() {
+    return {
+      texto: $("#f-texto").value,
+      disciplina: $("#f-disciplina").value,
+      serie: $("#f-serie").value,
+      tipo: $("#f-tipo").value,
+      mostrarEntregues: $("#f-entregues").checked
+    };
+  }
+
+  function desenharPainel() {
+    const e = Regras.estatisticas(livros);
+    $("#n-disponiveis").textContent = e.disponiveis;
+    $("#n-doacoes").textContent = e.doacoes;
+    $("#n-trocas").textContent = e.trocas;
+    $("#n-entregues").textContent = e.entregues;
+  }
+
+  function cartaoLivro(l) {
+    const troca = l.tipo === "Troca"
+      ? `<p class="troca"><span>Quer em troca:</span> ${esc(l.querEmTroca)}</p>` : "";
+    return `
+      <article class="livro status-${l.status}" data-id="${esc(l.id)}">
+        <div class="livro-topo">
+          <span class="etiqueta tipo-${l.tipo === "Troca" ? "troca" : "doacao"}">${esc(l.tipo)}</span>
+          <span class="status">${ROTULO_STATUS[l.status]}</span>
+        </div>
+        <h3>${esc(l.titulo)}</h3>
+        <p class="meta">${esc(l.disciplina)} · ${esc(l.serie)} · ${esc(l.estado)}</p>
+        ${troca}
+        <div class="livro-rodape">
+          <span class="dono">${esc(l.aluno)} · ${esc(l.turma)}</span>
+          <button class="botao pequeno" data-abrir="${esc(l.id)}">Ver detalhes</button>
+        </div>
+      </article>`;
+  }
+
+  function desenharLista() {
+    const lista = Regras.filtrarLivros(livros, lerFiltros());
+    $("#contagem").textContent = lista.length === 1 ? "1 livro encontrado" : `${lista.length} livros encontrados`;
+    $("#lista-livros").innerHTML = lista.length
+      ? lista.map(cartaoLivro).join("")
+      : `<div class="vazio">Nenhum livro encontrado com esses filtros.<br>Que tal <a href="#" data-ir="anunciar">anunciar um</a>?</div>`;
+    desenharPainel();
+  }
+
+  $("#form-filtros").addEventListener("input", desenharLista);
+  $("#form-filtros").addEventListener("submit", (e) => e.preventDefault());
+
+  $("#lista-livros").addEventListener("click", (e) => {
+    const botao = e.target.closest("[data-abrir]");
+    if (botao) abrirDetalhes(botao.dataset.abrir);
+    const ir = e.target.closest("[data-ir]");
+    if (ir) { e.preventDefault(); mostrarTela(ir.dataset.ir); }
+  });
+
+  /* ---------- Anunciar ---------- */
+
+  const form = $("#form-livro");
+
+  function mostrarErros(formulario, erros) {
+    formulario.querySelectorAll(".erro").forEach((s) => (s.textContent = erros[s.dataset.erro] || ""));
+    formulario.querySelectorAll("input, select").forEach((campo) => {
+      campo.toggleAttribute("aria-invalid", Boolean(erros[campo.name]));
+    });
+  }
+
+  // Ao corrigir um campo, a mensagem de erro dele some na hora.
+  function limparErroDoCampo(e) {
+    const campo = e.target;
+    if (!campo.name) return;
+    campo.removeAttribute("aria-invalid");
+    const msg = campo.form && campo.form.querySelector(`[data-erro="${campo.name}"]`);
+    if (msg) msg.textContent = "";
+  }
+  document.addEventListener("input", limparErroDoCampo);
+  document.addEventListener("change", limparErroDoCampo);
+
+  form.addEventListener("change", (e) => {
+    if (e.target.name === "tipo") $("#bloco-troca").hidden = e.target.value !== "Troca";
+  });
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const dados = Object.fromEntries(fd.entries());
+    const resultado = Regras.criarLivro(dados, livros.map((l) => l.codigo));
+
+    if (!resultado.ok) {
+      mostrarErros(form, resultado.erros);
+      const primeiro = form.querySelector("[aria-invalid]");
+      if (primeiro) primeiro.focus();
+      avisar("Confira os campos destacados.", "erro");
+      return;
+    }
+
+    livros.push(resultado.livro);
+    persistir();
+    $("#aviso").className = "aviso"; // apaga aviso de erro anterior
+    mostrarErros(form, {});
+    form.reset();
+    $("#bloco-troca").hidden = true;
+    desenharLista();
+    mostrarCodigo(resultado.livro);
+  });
+
+  function mostrarCodigo(livro) {
+    $("#j-conteudo").innerHTML = `
+      <h2 id="j-titulo">Anúncio publicado! 🎉</h2>
+      <p><strong>${esc(livro.titulo)}</strong> já aparece na lista de livros.</p>
+      <div class="codigo-box">
+        <span>Seu código do anúncio</span>
+        <strong id="codigo-gerado">${esc(livro.codigo)}</strong>
+      </div>
+      <p class="sub">Anote este código. Ele é necessário para marcar o livro como entregue ou remover o anúncio.</p>
+      <button class="botao primario" id="btn-ok-codigo">Entendi, ver lista</button>`;
+    $("#btn-ok-codigo").addEventListener("click", () => { $("#janela").close(); mostrarTela("vitrine"); });
+    $("#janela").showModal();
+  }
+
+  /* ---------- Detalhes, pedidos e gerenciamento ---------- */
+
+  function substituirLivro(novo) {
+    livros = livros.map((l) => (l.id === novo.id ? novo : l));
+    persistir();
+    desenharLista();
+  }
+
+  function abrirDetalhes(id) {
+    const l = livros.find((x) => x.id === id);
+    if (!l) return;
+    const entregue = l.status === "entregue";
+    const qtd = l.pedidos.length;
+
+    $("#j-conteudo").innerHTML = `
+      <span class="etiqueta tipo-${l.tipo === "Troca" ? "troca" : "doacao"}">${esc(l.tipo)}</span>
+      <h2 id="j-titulo">${esc(l.titulo)}</h2>
+      <dl class="detalhes">
+        <dt>Disciplina</dt><dd>${esc(l.disciplina)}</dd>
+        <dt>Série</dt><dd>${esc(l.serie)}</dd>
+        <dt>Conservação</dt><dd>${esc(l.estado)}</dd>
+        ${l.tipo === "Troca" ? `<dt>Quer em troca</dt><dd>${esc(l.querEmTroca)}</dd>` : ""}
+        <dt>Anunciado por</dt><dd>${esc(l.aluno)} (turma ${esc(l.turma)})</dd>
+        <dt>Situação</dt><dd>${ROTULO_STATUS[l.status]} · ${qtd} interessado(s)</dd>
+      </dl>
+
+      ${entregue ? `<p class="faixa">Este livro já foi entregue. Obrigado por ajudar um colega!</p>` : `
+      <form id="form-pedido" class="bloco" novalidate>
+        <h3>Quero este livro</h3>
+        <div class="linha">
+          <label class="campo"><span>Seu primeiro nome *</span><input name="aluno" maxlength="40"><small class="erro" data-erro="aluno"></small></label>
+          <label class="campo"><span>Sua turma *</span><select name="turma">${opcoesTurma()}</select><small class="erro" data-erro="turma"></small></label>
+        </div>
+        ${l.tipo === "Troca" ? `<label class="campo"><span>O que você oferece em troca</span><input name="oferta" maxlength="80"></label>` : ""}
+        <small class="erro" data-erro="geral"></small>
+        <button class="botao primario" type="submit">Enviar interesse</button>
+      </form>`}
+
+      <details class="bloco dono-area">
+        <summary>Sou quem anunciou</summary>
+        <label class="campo"><span>Código do anúncio</span><input id="codigo-dono" inputmode="numeric" maxlength="4" placeholder="4 números"></label>
+        <div class="acoes">
+          <button class="botao" id="btn-ver-pedidos">Ver interessados</button>
+          ${entregue ? "" : `<button class="botao primario" id="btn-entregue">Marcar como entregue</button>`}
+          <button class="botao perigo" id="btn-remover">Remover anúncio</button>
+        </div>
+        <div id="lista-pedidos"></div>
+      </details>`;
+
+    const formPedido = $("#form-pedido");
+    if (formPedido) {
+      formPedido.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const dados = Object.fromEntries(new FormData(formPedido).entries());
+        const atual = livros.find((x) => x.id === id);
+        const r = Regras.registrarPedido(atual, dados);
+        if (!r.ok) { mostrarErros(formPedido, r.erros); return; }
+        substituirLivro(r.livro);
+        $("#janela").close();
+        avisar(`Interesse enviado! Procure ${atual.aluno} da turma ${atual.turma} na escola.`, "ok");
+      });
+    }
+
+    const codigo = () => $("#codigo-dono").value;
+
+    $("#btn-ver-pedidos").addEventListener("click", () => {
+      const atual = livros.find((x) => x.id === id);
+      if (!Regras.podeRemover(atual, codigo())) { avisar("Código incorreto.", "erro"); return; }
+      $("#lista-pedidos").innerHTML = atual.pedidos.length
+        ? `<ul class="pedidos">${atual.pedidos.map((p) =>
+            `<li><strong>${esc(p.aluno)}</strong> · turma ${esc(p.turma)}${p.oferta ? ` · oferece: ${esc(p.oferta)}` : ""}</li>`
+          ).join("")}</ul>`
+        : `<p class="sub">Ainda não há interessados.</p>`;
+    });
+
+    const btnEntregue = $("#btn-entregue");
+    if (btnEntregue) {
+      btnEntregue.addEventListener("click", () => {
+        const r = Regras.marcarEntregue(livros.find((x) => x.id === id), codigo());
+        if (!r.ok) { avisar(r.erro, "erro"); return; }
+        substituirLivro(r.livro);
+        $("#janela").close();
+        avisar("Livro marcado como entregue. Valeu pela ajuda!", "ok");
+      });
+    }
+
+    $("#btn-remover").addEventListener("click", () => {
+      const atual = livros.find((x) => x.id === id);
+      if (!Regras.podeRemover(atual, codigo())) { avisar("Código incorreto.", "erro"); return; }
+      if (!confirm("Remover este anúncio? Essa ação não pode ser desfeita.")) return;
+      livros = livros.filter((x) => x.id !== id);
+      persistir();
+      desenharLista();
+      $("#janela").close();
+      avisar("Anúncio removido.", "ok");
+    });
+
+    $("#janela").showModal();
+  }
+
+  $("#btn-fechar").addEventListener("click", () => $("#janela").close());
+  $("#janela").addEventListener("click", (e) => { if (e.target.id === "janela") $("#janela").close(); });
+
+  /* ---------- Como funciona ---------- */
+
+  $("#btn-restaurar").addEventListener("click", () => {
+    if (!confirm("Apagar os anúncios atuais e voltar aos dados de exemplo?")) return;
+    livros = Dados.restaurarExemplo();
+    desenharLista();
+    mostrarTela("vitrine");
+    avisar("Dados de exemplo restaurados.", "ok");
+  });
+
+  /* ---------- Início ---------- */
+
+  preencherSelect($("#f-disciplina"), Regras.DISCIPLINAS);
+  preencherSelect($("#f-serie"), Regras.SERIES);
+  preencherSelect($("#f-tipo"), Regras.TIPOS);
+  preencherSelect($("#disciplina"), Regras.DISCIPLINAS);
+  preencherSelect($("#serie"), Regras.SERIES);
+  $("#turma").innerHTML = opcoesTurma();
+  preencherRadios($("#op-estado"), "estado", Regras.ESTADOS);
+  preencherRadios($("#op-tipo"), "tipo", Regras.TIPOS);
+  desenharLista();
+})();
+
+</script>
 </body>
 </html>
