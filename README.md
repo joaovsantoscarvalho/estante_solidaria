@@ -45,7 +45,7 @@ Para voltar aos dados de exemplo: aba **Como funciona → Restaurar dados de exe
 ## Organização do código
 
 ```
-estante-solidaria/
+estante_solidaria/
 ├── index.html          → página única com as 3 telas
 ├── css/style.css       → estilos (cores, layout, celular)
 ├── js/regras.js        → regras do sistema (validar, filtrar, pedidos, código)

@@ -89,13 +89,13 @@
           </div>
 
           <fieldset class="campo">
-            <legend>Estado de conservação *</legend>
+            <legend>Estado de conservação * <em class="dica">(clique em uma opção)</em></legend>
             <div class="opcoes" id="op-estado"></div>
             <small class="erro" data-erro="estado"></small>
           </fieldset>
 
           <fieldset class="campo">
-            <legend>O que você quer fazer? *</legend>
+            <legend>O que você quer fazer? * <em class="dica">(clique em uma opção)</em></legend>
             <div class="opcoes" id="op-tipo"></div>
             <small class="erro" data-erro="tipo"></small>
           </fieldset>
@@ -114,7 +114,7 @@
             </label>
             <label class="campo">
               <span>Sua turma *</span>
-              <input id="turma" name="turma" maxlength="5" placeholder="Ex.: 2A">
+              <select id="turma" name="turma"><option value="">Escolha…</option></select>
               <small class="erro" data-erro="turma"></small>
             </label>
           </div>
